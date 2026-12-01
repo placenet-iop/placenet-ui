@@ -248,3 +248,17 @@ export function rememberTheme(theme) {
 		// No storage: the page still themes itself once the app runs.
 	}
 }
+
+/**
+ * The colours of an external app inside the Placenet app (app-guide.md, "Colours and look"): only
+ * the organisation's accent, from the app token's `ui` claim, and the rest fixed (app-shell.css).
+ * Call it with every token (the first and each refresh): `$effect(() => applyAppTheme(host.token))`.
+ * Stored for THEME_BOOTSTRAP, so the next load paints the accent at once. Without a token (still
+ * booting) it leaves what the bootstrap painted.
+ */
+export function applyAppTheme(token) {
+	if (!token) return;
+	const theme = adminThemeFromUi(uiFromToken(token));
+	applyTheme(theme);
+	rememberTheme(theme);
+}

@@ -1,5 +1,6 @@
 <script>
-	// Where toasts appear: bottom centre, above the tab bar (--pn-tabbar-h).
+	// Where toasts appear: bottom centre, above the tab bar (--pn-tabbar-h, the strip included) or the
+	// bottom strip (--safe-bottom) when there is no bar.
 	import { toasts, dismissToast } from '../toast.svelte.js';
 
 	function act(toast) {
@@ -24,7 +25,7 @@
 		position: fixed;
 		left: 0;
 		right: 0;
-		bottom: calc(var(--pn-tabbar-h, 0px) + 16px + env(safe-area-inset-bottom));
+		bottom: calc(max(var(--pn-tabbar-h, 0px), var(--safe-bottom)) + 16px);
 		z-index: 300; /* above BottomSheet (81) and SidePanel (201): a save inside a panel says so */
 		display: flex;
 		flex-direction: column;

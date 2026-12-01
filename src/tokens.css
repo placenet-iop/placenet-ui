@@ -76,6 +76,24 @@
 	--pn-button-h: 42px;
 	--pn-gutter: 20px;
 	--pn-tabbar-h: 0px; /* set by <TabBar> while mounted, so toasts sit above it */
+
+	/* Inside the Placenet app (external apps, app-guide.md): the phone's bottom strip. An iframe
+	   reads env() as 0 on Android, so the host sends it (`safe_area` → --host-safe-bottom, host.js);
+	   the larger of the two works in the app and in a plain browser tab. */
+	--safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--host-safe-bottom, 0px));
+
+	/* The bottom tab bar's fixed look, the Placenet app's own bar (app-guide.md, Colours and look) */
+	--pn-bar-h: 56px;
+	--pn-bar-bg: #f3efe8;
+	--pn-bar-ink: #6c6051;
+	--pn-bar-line: rgba(0, 1, 34, 0.08);
+
+	/* Behind a bottom sheet: the Placenet app's own sheets */
+	--pn-sheet-overlay: rgba(0, 1, 34, 0.45);
+}
+
+.safe-bottom {
+	padding-bottom: var(--safe-bottom);
 }
 
 .pn-sr-only {

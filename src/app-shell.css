@@ -1,0 +1,29 @@
+/* The page frame every external app shares inside the Placenet app (app-guide.md). Import it once,
+   after tokens.css, in the root layout: `import 'placenet-ui/app-shell.css';`. */
+
+/* White page, whatever the domain the app was opened from. */
+body {
+	background-color: var(--pn-surface);
+}
+
+/* The page never scrolls: ScrollBox does (scroll.js), so the fixed bars stay still when the content
+   bounces. Added by ScrollBox while it is mounted; screens without one keep the normal page scroll. */
+html.doc-locked,
+html.doc-locked body {
+	height: 100%;
+	overflow: hidden;
+	overscroll-behavior: none;
+}
+
+/* Typing on the phone (typing.js): the bar and what floats over it go, so the keyboard covers them
+   where they are instead of pushing them up. */
+html.typing .pn-tabbar,
+html.typing [data-hide-when-typing] {
+	display: none !important;
+}
+
+/* Filter pills (FilterPills): white with black text, the selected one in the accent. */
+.pn-pills {
+	--pn-surface: #ffffff;
+	--pn-ink: #000000;
+}

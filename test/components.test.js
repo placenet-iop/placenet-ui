@@ -59,13 +59,24 @@ describe('SwipeConfirm', () => {
 });
 
 describe('TabBar', () => {
+	const tab = (key) => ({ key, label: key, icon: key === 'clock' ? 'clock' : 'folder', href: `/${key}` });
+	it('fits five tabs without Más', () => {
+		const out = html(TabBar, { tabs: ['clock', 'shifts', 'timeoff', 'documents', 'news'].map(tab), active: 'clock' });
+		expect(out.match(/class="item/g)).toHaveLength(5);
+		expect(out).not.toContain('Más');
+		expect(out).toContain('aria-current="page"');
+	});
 	it('shows four tabs and moves the rest behind Más', () => {
-		const tabs = ['clock', 'shifts', 'timeoff', 'documents', 'news'].map((key) => ({ key, label: key, icon: key === 'clock' ? 'clock' : 'folder', href: `/${key}` }));
-		const out = html(TabBar, { tabs, active: 'clock' });
+		const out = html(TabBar, { tabs: ['clock', 'shifts', 'timeoff', 'documents', 'news', 'help'].map(tab), active: 'clock' });
 		expect(out.match(/class="item/g)).toHaveLength(5);
 		expect(out).toContain('Más');
-		expect(out).toContain('aria-current="page"');
 		expect(out).not.toContain('href="/news"'); // in the sheet, which is closed
+	});
+	it('lays out a tab that brings its own content in its slot', () => {
+		const sos = createRawSnippet((args) => ({ render: () => `<button class="sos">SOS ${args().active}</button>` }));
+		const out = html(TabBar, { tabs: [tab('clock'), { key: 'sos', label: 'SOS', render: sos }, tab('news')], active: 'sos' });
+		expect(out).toMatch(/class="item custom[^"]*"[^>]*><button class="sos">SOS true<\/button>/);
+		expect(out.match(/class="item/g)).toHaveLength(3);
 	});
 });
 
@@ -127,6 +138,18 @@ describe('News', () => {
 describe('BottomSheet and Icon', () => {
 	it('renders nothing while closed', () => {
 		expect(html(BottomSheet, { open: false, onclose() {}, children: text('x') })).not.toContain('role="dialog"');
+	});
+	it('moves as the sheets of the Placenet app: a handle, the whole card drags, its X only on wide screens', () => {
+		const out = html(BottomSheet, { open: true, title: 'Más', closeLabel: 'Cerrar', onclose() {}, children: text('x') });
+		expect(out).toMatch(/class="grip[ "]/);
+		expect(out).toContain('data-sheet-card');
+		expect(out).toContain('data-sheet-scroll');
+		expect(out).toContain('aria-label="Cerrar"');
+		const css = readFileSync(new URL('../src/components/BottomSheet.svelte', import.meta.url), 'utf8');
+		expect(css).toMatch(/\.close \{\s*display: none;/);
+		expect(css).toContain('translateY(100%)');
+		expect(css).toContain('var(--safe-bottom)');
+		expect(css).not.toContain('env(safe-area-inset-bottom');
 	});
 	it('is a labelled modal dialog when open', () => {
 		const out = html(BottomSheet, { open: true, title: 'Solicitar ausencia', closeLabel: 'Cerrar', onclose() {}, children: text('x') });

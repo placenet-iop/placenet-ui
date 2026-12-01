@@ -11,34 +11,46 @@ this kit. Apps do not draw their own.
 
 ## 1. Setup in an app
 
+An app that opens inside the Placenet app (an **external app**) follows the
+external-app guide (`documentation/placenet-app/external-apps/app-guide.md`):
+the step-by-step setup is in [README.md](README.md) § *Using it in an external
+app*. In short:
+
 ```js
 // package.json
-"placenet-ui": "https://github.com/placenet-iop/placenet-ui/archive/refs/tags/v0.2.0.tar.gz"
+"placenet-ui": "github:placenet-iop/placenet-ui#v0.4.0"
 ```
 
 ```svelte
 <!-- src/routes/+layout.svelte -->
 <script>
   import 'placenet-ui/tokens.css';
-  import { Toaster, applyTheme, rememberTheme, themeFromUi, uiFromToken } from 'placenet-ui';
-  let { data, children } = $props();
-  // User views: the domain's colours. Admin views: pass null (never tinted).
-  $effect(() => {
-    const theme = data.adminView ? null : themeFromUi(uiFromToken(data.token));
-    applyTheme(theme);
-    rememberTheme(theme);
-  });
+  import 'placenet-ui/app-shell.css';
+  import { onMount } from 'svelte';
+  import { goto } from '$app/navigation';
+  import { Toaster, ScrollBox, applyAppTheme } from 'placenet-ui';
+  import { host, startHost } from 'placenet-ui/host';
+  let { children } = $props();
+  $effect(() => applyAppTheme(host.token)); // the organisation's accent only
+  onMount(() => startHost({ goto, padsSafeArea: true }));
 </script>
-{@render children()}
+<ScrollBox>{@render children()}</ScrollBox>
 <Toaster />
 ```
 
 In `src/app.html`, paste the string `THEME_BOOTSTRAP` (from `placenet-ui/theme`)
-inside a `<script>` in `<head>`: the first paint already has the domain's
-colours, with no flash of the default background.
+inside a `<script>` in `<head>`: the first paint already has the accent.
 
-Use `--pn-*` custom properties for anything the app draws itself. No hex
-colours in app components: every colour is a token.
+Inside the Placenet app every external app looks the same whatever domain it
+was opened from: white page and top bars, the fixed tab bar, and only the
+organisation's accent (`applyAppTheme`, app-shell.css). A view that is not an
+external app (a page of its own that takes the domain's colours) still uses
+`applyTheme(themeFromUi(uiFromToken(token)))` + `rememberTheme`.
+
+Use `--pn-*` custom properties for anything the app draws itself, and
+`--safe-bottom` for the phone's bottom strip (never `env(safe-area-inset-bottom)`
+alone: inside the app's iframe it reads 0 on Android). No hex colours in app
+components: every colour is a token.
 
 ## 2. Colour
 
@@ -82,11 +94,13 @@ there, `@tabler/icons-svelte-runes` here), outline. Stroke 1.5 in user views
 
 | Need | Component | Notes |
 | --- | --- | --- |
-| Navigate the app | `TabBar` | max 4 tabs + "Más" (sheet with the rest). Active tab in accent. |
+| Navigate the app | `TabBar` | Up to 5 tabs; with more, 4 + "Más" (sheet with the rest). 56px + the strip, the fixed bar look, active tab bold in the accent. A tab that must look different (an emergency button) passes its own content as `render`. |
+| Go back from a screen that has a way back | `BackButton` | Never on a tab nor its forms. Registers the screen's back for the Placenet app's arrow and hides while that arrow is there. `variant="pill"` above a detail's first section. |
+| The page's scroll | `ScrollBox` | Wraps the view: the page never scrolls, so the bars stay still. `scrollToTop()`, `lockScroll()`. |
 | A one-tap action that must not happen by accident | `SwipeConfirm` | Sliding is the confirmation: no dialog after it. `tone="forward"` (start/accept), `"back"` (stop/close). Long press and a hidden button keep it accessible. |
 | How much is left today | `DayProgress` | One bar, never a list of segments. No bar on a day off. |
 | Say something happened (optionally undo) | `pushToast()` + `<Toaster/>` | Never `alert()`/`confirm()`. |
-| A form, a menu, a detail | `BottomSheet` | If it does not fit in a sheet it is a page. Primary action in `footer`. |
+| A form, a menu, a detail | `BottomSheet` | If it does not fit in a sheet it is a page. Primary action in `footer`. Moves as the Placenet app's sheets: rises from below, drags down from anywhere (content at the top), tap outside closes, every close slides it down; no X on a phone (`closeLabel` shows one on wide screens); `dismissible={false}` while sending. |
 | 2–4 views of the same thing | `SegmentedControl` | Nóminas · Horarios · Otros; Chat \| Guía; Día · Semana · Mes. |
 | Filter a list | `FilterPills` | Todas · per source. Scrolls sideways. |
 | Pick a day / a range / show days | `Calendar` | `mode` single · range · view; `isDisabled`, `isStruck` (holidays), `markers`. Today and holidays come from the app. |
@@ -131,3 +145,30 @@ the page's light ink readable. It also writes the accent's tones
 (`--pn-accent-soft`, `--pn-accent-press`, `--pn-focus`) as values, so they follow
 an accent applied on any element, not only `:root`. Apps should drop local
 "white-on-white" workarounds once on 0.3.1.
+
+## External apps (0.4.0)
+
+The kit now does what the external-app guide asks of every app inside the
+Placenet app, so the apps stop copying it:
+
+- `placenet-ui/host` — `startHost()`: READY, `auth` (token, platform,
+  `back_arrow`, first `goto` with `replaceState`), `goto`, `safe_area` →
+  `--host-safe-bottom`, `LANG_CHANGED`, `HANDLES_BACK` + `back`; `host` state.
+- `placenet-ui/back` — `registerBack` / `runBack` (a plain module variable).
+- `placenet-ui/shell` — `openExternal`, `systemShare`, `openCalendarFile`,
+  `downloadFile`, `copyText`, `vibrate`, `requestLocation`, the chat messages,
+  `askShell`.
+- `placenet-ui/typing`, `placenet-ui/scroll`, `ScrollBox`, `BackButton`,
+  `app-shell.css`, `--safe-bottom`, the `--pn-bar-*` tokens, `applyAppTheme`.
+- `BottomSheet` moves as the Placenet app's own sheets (`src/sheet-drag.js`): it
+  rises from below the screen, drags down from anywhere on it once its content is
+  at the top, closes past 105px sliding down, and every close slides it out.
+- `TabBar` changed: full width, 56px + `--safe-bottom`, the fixed bar colours,
+  up to 5 tabs before "Más", per-tab `render`; `--pn-tabbar-h` now includes the
+  strip. `BottomSheet`: white, no X on a phone, `subtitle`, `header`,
+  `--safe-bottom`; dialogs lock the scroll box, not `body`. `Toaster`
+  sits above the bar or the strip without counting the strip twice.
+
+Moving to 0.4.0: remove the app's own copies of all of the above and its
+`.pn-tabbar` overrides (README § *Using it in an external app*).
+

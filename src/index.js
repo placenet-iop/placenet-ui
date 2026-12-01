@@ -13,7 +13,16 @@ export { default as Calendar } from './components/Calendar.svelte';
 export { default as NewsCard } from './components/NewsCard.svelte';
 export { default as NewsList } from './components/NewsList.svelte';
 export { default as NewsDetail } from './components/NewsDetail.svelte';
+export { default as BackButton } from './components/BackButton.svelte';
+export { default as ScrollBox } from './components/ScrollBox.svelte';
 
 export { pushToast, dismissToast } from './toast.svelte.js';
 export * from './theme.js';
 export * from './calendar.js';
+
+// Inside the Placenet app (external apps, app-guide.md): the conversation with the host, back,
+// typing, the scroll box and what an iframe asks the host for.
+export { host, startHost, postToHost, postLang, padSafeArea } from './host.svelte.js';
+export { registerBack, backTarget, runBack } from './back.js';
+export { trackTyping, isTextField } from './typing.js';
+export { scroller, scrollToTop, lockScroll } from './scroll.js';

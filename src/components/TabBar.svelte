@@ -1,15 +1,22 @@
 <script>
 	/**
-	 * Bottom navigation of the user views: at most 4 tabs + "Más".
-	 * The rest go into a sheet behind "Más"; if something in there has
-	 * pending items, "Más" carries a dot so a notice is never hidden.
+	 * The bottom tab bar of an external app (app-guide.md, "The bottom strip and the app's own bar"):
+	 * edge to edge, 56px of buttons with the phone's bottom strip padded under them, the Placenet
+	 * app's own bar colours, the selected tab in the accent and bold. Up to 5 tabs; with more (or
+	 * with `more` items) 4 are shown and the rest go behind "Más", in a BottomSheet.
 	 *
-	 * Tabs are links (`href`) or actions (`onselect(key)`), icons are kit
-	 * <Icon> names. The active tab uses the accent.
+	 * A tab is a link (`href`) or an action (`onselect(key)`), with a kit <Icon> and an optional
+	 * badge. A tab that must look different (an emergency button held to send) brings its own
+	 * content as `render`, a snippet given `{ active }`: the kit lays it out in the tab's slot and
+	 * the bar's 56px, and knows nothing else about it (the snippet handles its own presses).
 	 *
-	 * Origin: shift/src/lib/ui/TabBar.svelte.
+	 * The bar is `.pn-tabbar`: app-shell.css hides it while typing on the phone. While mounted it
+	 * sets --pn-tabbar-h (its height, the strip included) so toasts sit above it.
 	 *
-	 * @typedef {{ key: string, label: string, icon: import('./Icon.svelte').IconName, href?: string, badge?: number }} Tab
+	 * Origin: shift/src/lib/ui/TabBar.svelte; look from boards' BottomNavTabs; `render` for guard's SOS.
+	 *
+	 * @typedef {{ key: string, label: string, icon?: import('./Icon.svelte').IconName, href?: string,
+	 *   badge?: number, render?: import('svelte').Snippet<[{ active: boolean }]> }} Tab
 	 * @typedef {Tab & { onselect?: () => void }} MoreItem
 	 * @type {{ tabs: Tab[], active: string, onselect?: (key: string) => void,
 	 *   more?: MoreItem[], moreLabel?: string, closeLabel?: string }}
@@ -19,15 +26,18 @@
 
 	let { tabs, active, onselect, more = [], moreLabel = 'Más', closeLabel = 'Cerrar' } = $props();
 
+	const MAX = 5;
 	let moreOpen = $state(false);
-	const shown = $derived(tabs.slice(0, 4));
-	const overflow = $derived([...tabs.slice(4), ...more]);
+	const fits = $derived(tabs.length <= MAX && more.length === 0);
+	const shown = $derived(fits ? tabs : tabs.slice(0, MAX - 1));
+	const overflow = $derived(fits ? [] : [...tabs.slice(MAX - 1), ...more]);
 	const moreActive = $derived(overflow.some((item) => item.key === active));
 	const morePending = $derived(overflow.some((item) => (item.badge ?? 0) > 0));
 
 	$effect(() => {
-		document.documentElement.style.setProperty('--pn-tabbar-h', '72px');
-		return () => document.documentElement.style.removeProperty('--pn-tabbar-h');
+		const root = document.documentElement.style;
+		root.setProperty('--pn-tabbar-h', 'calc(var(--pn-bar-h) + var(--safe-bottom))');
+		return () => root.removeProperty('--pn-tabbar-h');
 	});
 
 	function pick(event, item) {
@@ -46,30 +56,36 @@
 </script>
 
 <nav class="pn-tabbar">
-	{#each shown as tab (tab.key)}
-		<a
-			class="item"
-			class:active={active === tab.key}
-			href={tab.href ?? '#'}
-			aria-current={active === tab.key ? 'page' : undefined}
-			onclick={(e) => pick(e, tab)}
-		>
-			<span class="icon">
-				<Icon name={tab.icon} />
-				{#if (tab.badge ?? 0) > 0}<span class="badge">{tab.badge}</span>{/if}
-			</span>
-			<span class="label">{tab.label}</span>
-		</a>
-	{/each}
-	{#if overflow.length}
-		<button type="button" class="item" class:active={moreActive} aria-haspopup="dialog" aria-expanded={moreOpen} onclick={() => (moreOpen = true)}>
-			<span class="icon">
-				<Icon name="more" />
-				{#if morePending}<span class="dot"></span>{/if}
-			</span>
-			<span class="label">{moreLabel}</span>
-		</button>
-	{/if}
+	<div class="row">
+		{#each shown as tab (tab.key)}
+			{#if tab.render}
+				<div class="item custom">{@render tab.render({ active: active === tab.key })}</div>
+			{:else}
+				<a
+					class="item"
+					class:active={active === tab.key}
+					href={tab.href ?? '#'}
+					aria-current={active === tab.key ? 'page' : undefined}
+					onclick={(e) => pick(e, tab)}
+				>
+					<span class="icon">
+						{#if tab.icon}<Icon name={tab.icon} size={24} stroke={active === tab.key ? 2.25 : 1.5} />{/if}
+						{#if (tab.badge ?? 0) > 0}<span class="badge">{tab.badge}</span>{/if}
+					</span>
+					<span class="label">{tab.label}</span>
+				</a>
+			{/if}
+		{/each}
+		{#if overflow.length}
+			<button type="button" class="item" class:active={moreActive} aria-haspopup="dialog" aria-expanded={moreOpen} onclick={() => (moreOpen = true)}>
+				<span class="icon">
+					<Icon name="more" size={24} stroke={moreActive ? 2.25 : 1.5} />
+					{#if morePending}<span class="dot"></span>{/if}
+				</span>
+				<span class="label">{moreLabel}</span>
+			</button>
+		{/if}
+	</div>
 </nav>
 
 <BottomSheet open={moreOpen} ariaLabel={moreLabel} {closeLabel} onclose={() => (moreOpen = false)}>
@@ -77,7 +93,7 @@
 		{#each overflow as item (item.key)}
 			<li>
 				<a class="more-item" class:active={active === item.key} href={item.href ?? '#'} onclick={(e) => pickMore(e, item)}>
-					<Icon name={item.icon} size={22} />
+					{#if item.icon}<Icon name={item.icon} size={22} />{/if}
 					<span class="more-label">{item.label}</span>
 					{#if (item.badge ?? 0) > 0}<span class="badge static">{item.badge}</span>{/if}
 				</a>
@@ -89,38 +105,48 @@
 <style>
 	.pn-tabbar {
 		position: fixed;
-		left: 50%;
+		left: 0;
+		right: 0;
 		bottom: 0;
-		transform: translateX(-50%);
 		z-index: 50;
 		box-sizing: border-box;
-		width: 100%;
-		max-width: 560px;
-		display: flex;
-		padding: 8px 4px calc(10px + env(safe-area-inset-bottom));
-		background: var(--pn-surface);
-		border-top: 1px solid var(--pn-line);
+		height: calc(var(--pn-bar-h) + var(--safe-bottom));
+		padding-bottom: var(--safe-bottom);
+		background: var(--pn-bar-bg);
+		border-top: 1px solid var(--pn-bar-line);
 		font-family: var(--pn-font);
+	}
+	.row {
+		display: flex;
+		align-items: stretch;
+		height: var(--pn-bar-h);
+		max-width: 640px;
+		margin: 0 auto;
 	}
 	.item {
 		flex: 1;
 		min-width: 0;
-		min-height: 52px;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 3px;
+		gap: 2px;
 		border: 0;
 		background: none;
-		color: var(--pn-ink-muted);
+		color: var(--pn-bar-ink);
 		text-decoration: none;
-		font: 500 11px var(--pn-font);
+		font: 600 0.75rem / 1 var(--pn-font);
 		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
 	}
 	.item.active {
 		color: var(--pn-accent-text);
 		font-weight: 700;
+	}
+	/* A tab with its own content: laid out in the slot, under the bar's top line. */
+	.item.custom {
+		cursor: default;
+		overflow: visible;
 	}
 	.icon {
 		position: relative;
@@ -159,7 +185,7 @@
 		height: 9px;
 		border-radius: 50%;
 		background: var(--pn-danger);
-		border: 2px solid var(--pn-surface);
+		border: 2px solid var(--pn-bar-bg);
 	}
 	.more {
 		list-style: none;

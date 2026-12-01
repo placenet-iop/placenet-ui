@@ -1,7 +1,7 @@
 {
 	"name": "placenet-ui",
-	"version": "0.3.1",
-	"description": "Shared UI kit of the Placenet mini-apps and their admin views: dashboard tokens, theme from the service token, Tabler icons and Svelte 5 components.",
+	"version": "0.4.0",
+	"description": "Shared UI kit of the Placenet mini-apps (external apps) and their admin views: dashboard tokens, theme from the service token, Tabler icons, Svelte 5 components, and the conversation with the Placenet app (host, back, shell) that app-guide.md describes.",
 	"license": "UNLICENSED",
 	"type": "module",
 	"svelte": "./src/index.js",
@@ -12,7 +12,14 @@
 		},
 		"./theme": "./src/theme.js",
 		"./toast": "./src/toast.svelte.js",
+		"./host": "./src/host.svelte.js",
+		"./back": "./src/back.js",
+		"./shell": "./src/shell.js",
+		"./typing": "./src/typing.js",
+		"./scroll": "./src/scroll.js",
+		"./sheet-drag": "./src/sheet-drag.js",
 		"./tokens.css": "./src/tokens.css",
+		"./app-shell.css": "./src/app-shell.css",
 		"./components/*": "./src/components/*",
 		"./admin": {
 			"svelte": "./src/admin/index.js",
@@ -22,7 +29,8 @@
 	},
 	"files": [
 		"src",
-		"STYLE_GUIDE.md"
+		"STYLE_GUIDE.md",
+		"README.md"
 	],
 	"scripts": {
 		"test": "vitest run"

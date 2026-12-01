@@ -1,7 +1,10 @@
 // Shared behaviour of BottomSheet and SidePanel: one stack of open dialogs,
 // focus moved in and back, Tab trapped, Escape closes the TOP one, page scroll
-// locked while any is open. Used as a Svelte action on the dialog element:
+// locked while any is open (the ScrollBox when the app has one, else the page: scroll.js).
+// Used as a Svelte action on the dialog element:
 //   <div use:modal={{ onclose, dismissible }} tabindex="-1" role="dialog">
+
+import { lockScroll } from './scroll.js';
 
 const FOCUSABLE = [
 	'button:not([disabled])',
@@ -16,7 +19,6 @@ const FOCUSABLE = [
 	.join(', ');
 
 let stack = [];
-let savedOverflow = '';
 
 export function modal(node, params) {
 	let { onclose, dismissible = true } = params || {};
@@ -24,10 +26,7 @@ export function modal(node, params) {
 	stack = [...stack, id];
 	const isTop = () => stack[stack.length - 1] === id;
 	const previous = document.activeElement;
-	if (stack.length === 1) {
-		savedOverflow = document.body.style.overflow;
-		document.body.style.overflow = 'hidden';
-	}
+	const unlock = lockScroll();
 	// The panel, not its first field: a phone keyboard would cover half of it.
 	queueMicrotask(() => node.focus({ preventScroll: true }));
 
@@ -63,7 +62,7 @@ export function modal(node, params) {
 		destroy() {
 			stack = stack.filter((s) => s !== id);
 			window.removeEventListener('keydown', onKey);
-			if (!stack.length) document.body.style.overflow = savedOverflow;
+			unlock();
 			if (previous instanceof HTMLElement && document.contains(previous)) previous.focus({ preventScroll: true });
 		}
 	};
