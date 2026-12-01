@@ -27,14 +27,17 @@
 	import Download from '@tabler/icons-svelte-runes/icons/download';
 	import ExternalLink from '@tabler/icons-svelte-runes/icons/external-link';
 	import FileText from '@tabler/icons-svelte-runes/icons/file-text';
+	import Flag from '@tabler/icons-svelte-runes/icons/flag';
 	import Filter from '@tabler/icons-svelte-runes/icons/filter';
 	import Folder from '@tabler/icons-svelte-runes/icons/folder';
+	import HelpCircle from '@tabler/icons-svelte-runes/icons/help-circle';
 	import History from '@tabler/icons-svelte-runes/icons/history';
 	import Home from '@tabler/icons-svelte-runes/icons/home';
 	import InfoCircle from '@tabler/icons-svelte-runes/icons/info-circle';
 	import Link from '@tabler/icons-svelte-runes/icons/link';
 	import Loader from '@tabler/icons-svelte-runes/icons/loader-2';
 	import Logout from '@tabler/icons-svelte-runes/icons/logout';
+	import MapIcon from '@tabler/icons-svelte-runes/icons/map';
 	import MapPin from '@tabler/icons-svelte-runes/icons/map-pin';
 	import MessageCircle from '@tabler/icons-svelte-runes/icons/message-circle';
 	import News from '@tabler/icons-svelte-runes/icons/news';
@@ -77,7 +80,9 @@
 		external: ExternalLink,
 		file: FileText,
 		filter: Filter,
+		flag: Flag,
 		folder: Folder,
+		help: HelpCircle,
 		history: History,
 		home: Home,
 		image: Photo,
@@ -85,6 +90,7 @@
 		link: Link,
 		loading: Loader,
 		logout: Logout,
+		map: MapIcon,
 		more: Dots,
 		news: News,
 		notifications: Bell,

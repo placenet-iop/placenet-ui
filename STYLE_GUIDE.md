@@ -18,7 +18,7 @@ app*. In short:
 
 ```js
 // package.json
-"placenet-ui": "github:placenet-iop/placenet-ui#v0.4.2"
+"placenet-ui": "github:placenet-iop/placenet-ui#v0.4.3"
 ```
 
 ```svelte
