@@ -22,7 +22,7 @@ export * from './calendar.js';
 
 // Inside the Placenet app (external apps, app-guide.md): the conversation with the host, back,
 // typing, the scroll box and what an iframe asks the host for.
-export { host, startHost, postToHost, postLang, padSafeArea } from './host.svelte.js';
+export { host, startHost, postToHost, postLang, padSafeArea, isAllowedOrigin } from './host.svelte.js';
 export { registerBack, backTarget, runBack } from './back.js';
 export { trackTyping, isTextField } from './typing.js';
 export { scroller, scrollToTop, lockScroll } from './scroll.js';

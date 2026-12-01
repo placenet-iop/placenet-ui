@@ -18,7 +18,7 @@ app*. In short:
 
 ```js
 // package.json
-"placenet-ui": "github:placenet-iop/placenet-ui#v0.4.1"
+"placenet-ui": "github:placenet-iop/placenet-ui#v0.4.2"
 ```
 
 ```svelte
@@ -177,4 +177,10 @@ Moving to 0.4.0: remove the app's own copies of all of the above and its
 `BottomSheet` passes `{ close }` to `children` and `footer`: a button of the
 sheet (Cancel, Understood, Close) calls it and the sheet slides down as a drag
 closes it, instead of vanishing when the app sets `open` to false itself.
+
+## Host origins with a wildcard (0.4.2)
+
+`startHost({ allowOrigins })` takes exact origins and wildcards for the
+subdomains of one (`https://*.placenet.app`), checked by `isAllowedOrigin`. An
+app that passes no list accepts its parent frame as before.
 

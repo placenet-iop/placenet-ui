@@ -28,6 +28,33 @@ function isFramed() {
 	}
 }
 
+/**
+ * Whether `origin` is in `allowOrigins`: exact origins (`https://web.placenet.app`) or a wildcard for
+ * the subdomains of one (`https://*.placenet.app`, the domain itself not included). Only a bare
+ * origin passes (no path, user or query). Origin: shift src/lib/placenet-origin.ts.
+ */
+export function isAllowedOrigin(origin, allowOrigins) {
+	const o = String(origin ?? '').trim();
+	if (!o || o === 'null') return false;
+	let url;
+	try {
+		url = new URL(o);
+	} catch {
+		return false;
+	}
+	if (`${url.protocol}//${url.host}` !== o) return false;
+	for (const entry of allowOrigins) {
+		if (entry === o) return true;
+		const wildcard = /^([a-z][a-z0-9+.-]*:)\/\/\*\.(.+)$/i.exec(entry);
+		if (wildcard && url.protocol === wildcard[1].toLowerCase()) {
+			const base = wildcard[2].toLowerCase();
+			const host = url.hostname.toLowerCase();
+			if (host.endsWith(`.${base}`) && host.length > base.length + 1) return true;
+		}
+	}
+	return false;
+}
+
 /** Posts a protocol message to the wapp; nothing outside it. */
 export function postToHost(message) {
 	if (isFramed()) window.parent.postMessage(message, '*');
@@ -64,7 +91,8 @@ export function padSafeArea() {
  *   onMessage:   any other message from the host (the app's own requests and answers)
  *   handlesBack: the app steps through its own screens on `back` (back.js); default true
  *   padsSafeArea:say PADS_SAFE_AREA at start-up (every view has the bar); else padSafeArea() later
- *   allowOrigins:only accept the host from these origins (null: any parent)
+ *   allowOrigins:only accept the host from these origins, exact or `https://*.domain` (isAllowedOrigin);
+ *                null: any parent, as before
  * @returns {() => void} stops listening
  */
 export function startHost({ goto, onAuth, onGoto, onLang, onMessage, handlesBack = true, padsSafeArea = false, allowOrigins = null }) {
@@ -73,7 +101,7 @@ export function startHost({ goto, onAuth, onGoto, onLang, onMessage, handlesBack
 
 	function receive(event) {
 		if (event.source !== window.parent || !framed) return;
-		if (allowOrigins && !allowOrigins.includes(event.origin)) return;
+		if (allowOrigins && !isAllowedOrigin(event.origin, allowOrigins)) return;
 		const data = event.data;
 		if (!data || typeof data !== 'object') return;
 		switch (data.type) {

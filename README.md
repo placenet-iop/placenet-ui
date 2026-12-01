@@ -77,7 +77,7 @@ inject it from `hooks.server.js` with `transformPageChunk`).
 - `safe_area` → `--host-safe-bottom`, which `--safe-bottom` (tokens.css) already uses;
 - `back` → the screen's registered back (`placenet-ui/back`), or `CLOSE_APP` on a root screen;
 - starts the typing rule (`html.typing`, hidden bar while typing on a phone);
-- `allowOrigins` limits who may drive the app; `onMessage` gets every other message (the app's own
+- `allowOrigins` limits who may drive the app (exact origins or `https://*.domain` wildcards; no list: any parent); `onMessage` gets every other message (the app's own
   requests and answers).
 
 `host` is reactive: `host.token`, `host.platform` (`ios`/`android`/`web`), `host.backArrow`,

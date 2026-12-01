@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { host, startHost } from '../src/host.svelte.js';
+import { host, isAllowedOrigin, startHost } from '../src/host.svelte.js';
 import { backTarget, registerBack } from '../src/back.js';
 import { lockScroll } from '../src/scroll.js';
 
@@ -128,3 +128,32 @@ describe('lockScroll', () => {
 		expect(box.style.overflow).toBe('auto');
 	});
 });
+
+describe('isAllowedOrigin', () => {
+	const list = ['https://web.placenet.app', 'https://*.llocs.dev'];
+	it('takes exact origins and the subdomains of a wildcard', () => {
+		expect(isAllowedOrigin('https://web.placenet.app', list)).toBe(true);
+		expect(isAllowedOrigin('https://web.llocs.dev', list)).toBe(true);
+		expect(isAllowedOrigin('https://a.b.llocs.dev', list)).toBe(true);
+	});
+	it('refuses the wildcard base itself, other schemes, lookalikes and anything not a bare origin', () => {
+		expect(isAllowedOrigin('https://llocs.dev', list)).toBe(false);
+		expect(isAllowedOrigin('http://web.llocs.dev', list)).toBe(false);
+		expect(isAllowedOrigin('https://evilllocs.dev', list)).toBe(false);
+		expect(isAllowedOrigin('https://web.placenet.app/x', list)).toBe(false);
+		expect(isAllowedOrigin('null', list)).toBe(false);
+	});
+});
+
+describe('startHost with a wildcard allowlist', () => {
+	afterEach(() => vi.unstubAllGlobals());
+	it('accepts the host from a subdomain of the wildcard', () => {
+		const page = framedPage();
+		const goto = vi.fn();
+		const stop = startHost({ goto, allowOrigins: ['https://*.test'] });
+		page.fromHost({ type: 'auth', token: 't', goto: '/x' });
+		expect(goto).toHaveBeenCalledWith('/x', { replaceState: true });
+		stop();
+	});
+});
+

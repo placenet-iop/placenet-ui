@@ -1,6 +1,6 @@
 {
 	"name": "placenet-ui",
-	"version": "0.4.1",
+	"version": "0.4.2",
 	"description": "Shared UI kit of the Placenet mini-apps (external apps) and their admin views: dashboard tokens, theme from the service token, Tabler icons, Svelte 5 components, and the conversation with the Placenet app (host, back, shell) that app-guide.md describes.",
 	"license": "UNLICENSED",
 	"type": "module",
