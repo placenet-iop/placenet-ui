@@ -18,7 +18,7 @@ app*. In short:
 
 ```js
 // package.json
-"placenet-ui": "github:placenet-iop/placenet-ui#v0.4.0"
+"placenet-ui": "github:placenet-iop/placenet-ui#v0.4.1"
 ```
 
 ```svelte
@@ -100,7 +100,7 @@ there, `@tabler/icons-svelte-runes` here), outline. Stroke 1.5 in user views
 | A one-tap action that must not happen by accident | `SwipeConfirm` | Sliding is the confirmation: no dialog after it. `tone="forward"` (start/accept), `"back"` (stop/close). Long press and a hidden button keep it accessible. |
 | How much is left today | `DayProgress` | One bar, never a list of segments. No bar on a day off. |
 | Say something happened (optionally undo) | `pushToast()` + `<Toaster/>` | Never `alert()`/`confirm()`. |
-| A form, a menu, a detail | `BottomSheet` | If it does not fit in a sheet it is a page. Primary action in `footer`. Moves as the Placenet app's sheets: rises from below, drags down from anywhere (content at the top), tap outside closes, every close slides it down; no X on a phone (`closeLabel` shows one on wide screens); `dismissible={false}` while sending. |
+| A form, a menu, a detail | `BottomSheet` | If it does not fit in a sheet it is a page. Primary action in `footer`. Moves as the Placenet app's sheets: rises from below, drags down from anywhere (content at the top), tap outside closes, every close slides it down; no X on a phone (`closeLabel` shows one on wide screens); `dismissible={false}` while sending. Its own buttons close it sliding down with the `close` that `children` / `footer` get (`{#snippet children({ close })}`). |
 | 2–4 views of the same thing | `SegmentedControl` | Nóminas · Horarios · Otros; Chat \| Guía; Día · Semana · Mes. |
 | Filter a list | `FilterPills` | Todas · per source. Scrolls sideways. |
 | Pick a day / a range / show days | `Calendar` | `mode` single · range · view; `isDisabled`, `isStruck` (holidays), `markers`. Today and holidays come from the app. |
@@ -171,4 +171,10 @@ Placenet app, so the apps stop copying it:
 
 Moving to 0.4.0: remove the app's own copies of all of the above and its
 `.pn-tabbar` overrides (README § *Using it in an external app*).
+
+## A sheet's own buttons (0.4.1)
+
+`BottomSheet` passes `{ close }` to `children` and `footer`: a button of the
+sheet (Cancel, Understood, Close) calls it and the sheet slides down as a drag
+closes it, instead of vanishing when the app sets `open` to false itself.
 

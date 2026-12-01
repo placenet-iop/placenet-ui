@@ -151,6 +151,10 @@ describe('BottomSheet and Icon', () => {
 		expect(css).toContain('var(--safe-bottom)');
 		expect(css).not.toContain('env(safe-area-inset-bottom');
 	});
+	it("gives its content a close that slides it down, for the sheet's own buttons", () => {
+		const content = createRawSnippet((args) => ({ render: () => `<p>close is ${typeof args().close}</p>` }));
+		expect(html(BottomSheet, { open: true, ariaLabel: 'x', onclose() {}, children: content })).toContain('close is function');
+	});
 	it('is a labelled modal dialog when open', () => {
 		const out = html(BottomSheet, { open: true, title: 'Solicitar ausencia', closeLabel: 'Cerrar', onclose() {}, children: text('x') });
 		expect(out).toContain('role="dialog"');

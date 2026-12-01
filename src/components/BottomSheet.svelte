@@ -10,6 +10,8 @@
 	 *   short of that, it slides back. Escape closes it too. No close X on a phone: `closeLabel`
 	 *   shows one on wide screens only.
 	 * - `dismissible={false}` while something is being sent: nothing closes it.
+	 * - A button of its own (Cancel, Understood) closes it the same way, sliding down: `children`
+	 *   and `footer` get `{ close }` — `{#snippet children({ close })}<button onclick={close}>…`.
 	 * - `footer` stays fixed at thumb height; the body scrolls above it. The bottom strip
 	 *   (--safe-bottom) is padded by the footer, or by the body without one.
 	 * - Focus, Tab trap, Escape, stacking and the page's scroll lock: src/dialog.js.
@@ -18,7 +20,8 @@
 	 *
 	 * @type {{ open: boolean, title?: string, subtitle?: string, ariaLabel?: string, closeLabel?: string,
 	 *   dismissible?: boolean, onclose: () => void, header?: import('svelte').Snippet,
-	 *   children: import('svelte').Snippet, footer?: import('svelte').Snippet }}
+	 *   children: import('svelte').Snippet<[{ close: () => void }]>,
+	 *   footer?: import('svelte').Snippet<[{ close: () => void }]> }}
 	 */
 	import { modal } from '../dialog.js';
 	import { sheetDrag, slideClosed } from '../sheet-drag.js';
@@ -32,13 +35,17 @@
 		if (open) closing = false;
 	});
 
-	// Every way out slides it down first; a wide screen's card just goes.
-	function requestClose() {
-		if (!dismissible || closing) return;
+	// Every way out slides it down first; a wide screen's card just goes. `force`: the sheet's own
+	// button asked (it may close even while not dismissible, e.g. Cancel once a send failed).
+	function requestClose(force = false) {
+		if ((!dismissible && force !== true) || closing) return;
 		if (!card || window.matchMedia('(min-width: 640px)').matches) return onclose();
 		closing = true;
 		slideClosed(card, onclose);
 	}
+
+	// What the sheet's own buttons call: closes it as a drag would, sliding down.
+	const close = () => requestClose(true);
 
 	const hasHead = $derived(Boolean(header || title || subtitle || closeLabel));
 </script>
@@ -74,8 +81,8 @@
 					{/if}
 				</header>
 			{/if}
-			<div class="body" data-sheet-scroll>{@render children()}</div>
-			{#if footer}<footer class="foot">{@render footer()}</footer>{/if}
+			<div class="body" data-sheet-scroll>{@render children({ close })}</div>
+			{#if footer}<footer class="foot">{@render footer({ close })}</footer>{/if}
 		</div>
 	</div>
 {/if}

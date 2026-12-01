@@ -105,6 +105,17 @@ inject it from `hooks.server.js` with `transformPageChunk`).
   sheets: rises from below, drags down from anywhere on it once its content is at the top (mark a
   part that drags on its own with `data-sheet-nodrag`), a tap outside closes it, and every close
   slides it down. No X on a phone; `dismissible={false}` while sending; the strip padded.
+  Its own buttons (Cancel, Understood) close it the same way, sliding down, with the `close` its
+  content gets:
+  ```svelte
+  <BottomSheet open onclose={() => (show = false)} ariaLabel={title}>
+      {#snippet children({ close })}
+          <p>{message}</p>
+          <button onclick={close}>{understood}</button>
+      {/snippet}
+  </BottomSheet>
+  ```
+  (`footer` gets it too.) Calling `onclose` directly instead makes the sheet vanish with no slide.
 - **Toasts: `pushToast({ message, tone })`**, never `alert()`. Above the bar on their own.
 - **Anything else at the bottom** (a floating «+»): `bottom: calc(… + var(--safe-bottom))`, and
   `data-hide-when-typing` so it hides with the bar while typing.
