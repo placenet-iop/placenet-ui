@@ -17,9 +17,17 @@ describe('the public API', () => {
 		for (const name of [
 			'Icon', 'Toaster', 'BottomSheet', 'TabBar', 'FilterPills', 'SegmentedControl', 'SwipeConfirm', 'BackButton', 'ScrollBox',
 			'pushToast', 'applyTheme', 'applyTokenTheme', 'applyAppTheme', 'uiFromToken', 'THEME_BOOTSTRAP',
-			'host', 'startHost', 'postLang', 'padSafeArea', 'registerBack', 'runBack', 'trackTyping', 'scrollToTop', 'lockScroll'
+			'host', 'startHost', 'postLang', 'padSafeArea', 'registerBack', 'runBack', 'trackTyping', 'scrollToTop', 'lockScroll',
+			'Avatar', 'SectionHeader', 'Rail', 'PinnedCard', 'DateBadge', 'EventCard', 'AgendaList', 'PollCard', 'PostCard', 'Rating',
+			'ActionRow', 'InfoList', 'ActionBar', 'MoreMenu', 'ChoiceList', 'Disclosure'
 		]) {
 			expect(kit[name], name).toBeDefined();
+		}
+	});
+	it('the admin entry exports the console pieces', async () => {
+		const admin = await import('../src/admin/index.js');
+		for (const name of ['LocationBar', 'ActingAs', 'InboxRow', 'TaskList', 'BarList', 'RadioCards', 'Avatar', 'FilterPills', 'ConfirmInline']) {
+			expect(admin[name], name).toBeDefined();
 		}
 	});
 });

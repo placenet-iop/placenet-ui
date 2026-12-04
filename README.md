@@ -5,7 +5,9 @@ Shared UI kit of the Placenet mini-apps — the **external apps** that open insi
 
 - the dashboard's **tokens** and the **theme** read from the service token;
 - the **components** every app uses for the same things (tab bar, sheets, back button, scroll box,
-  swipe to confirm, day progress, segmented controls, filter pills, calendar, news, toasts, icons);
+  swipe to confirm, day progress, segmented controls, filter pills, calendar, news, toasts, icons;
+  walls, events and agendas, polls, posts, a detail's facts, its one main action and its «···»,
+  branching flows; in the console: where you are, the inbox, tasks and policies);
 - the **conversation with the Placenet app**: start-up, the bottom strip, back, typing, and what an
   iframe asks the host for (links, share, calendar, files, vibration, location, chat).
 

@@ -16,6 +16,24 @@ export { default as NewsDetail } from './components/NewsDetail.svelte';
 export { default as BackButton } from './components/BackButton.svelte';
 export { default as ScrollBox } from './components/ScrollBox.svelte';
 
+// Walls, agendas, details and flows (0.5.0)
+export { default as Avatar } from './components/Avatar.svelte';
+export { default as SectionHeader } from './components/SectionHeader.svelte';
+export { default as Rail } from './components/Rail.svelte';
+export { default as PinnedCard } from './components/PinnedCard.svelte';
+export { default as DateBadge } from './components/DateBadge.svelte';
+export { default as EventCard } from './components/EventCard.svelte';
+export { default as AgendaList } from './components/AgendaList.svelte';
+export { default as PollCard } from './components/PollCard.svelte';
+export { default as PostCard } from './components/PostCard.svelte';
+export { default as Rating } from './components/Rating.svelte';
+export { default as ActionRow } from './components/ActionRow.svelte';
+export { default as InfoList } from './components/InfoList.svelte';
+export { default as ActionBar } from './components/ActionBar.svelte';
+export { default as MoreMenu } from './components/MoreMenu.svelte';
+export { default as ChoiceList } from './components/ChoiceList.svelte';
+export { default as Disclosure } from './components/Disclosure.svelte';
+
 export { pushToast, dismissToast } from './toast.svelte.js';
 export * from './theme.js';
 export * from './calendar.js';

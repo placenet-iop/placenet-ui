@@ -58,6 +58,8 @@
 	--pn-info: #1c7ed6;
 	--pn-info-soft: #e7f5ff;
 	--pn-on-strong: #ffffff;
+	/* Ratings: amber that still clears 3:1 on white (a star is a graphic that carries meaning) */
+	--pn-star: #b97a00;
 
 	/* Shape — dashboard radius scale (xs 4, sm 8, md 16, lg 24) + 12 for buttons */
 	--pn-radius-xs: 4px; /* inputs (dashboard defaultRadius) */

@@ -54,6 +54,26 @@
 	import User from '@tabler/icons-svelte-runes/icons/user';
 	import Users from '@tabler/icons-svelte-runes/icons/users';
 	import X from '@tabler/icons-svelte-runes/icons/x';
+	import ArrowBackUp from '@tabler/icons-svelte-runes/icons/arrow-back-up';
+	import Ban from '@tabler/icons-svelte-runes/icons/ban';
+	import Bookmark from '@tabler/icons-svelte-runes/icons/bookmark';
+	import BookmarkFilled from '@tabler/icons-svelte-runes/icons/bookmark-filled';
+	import BuildingStore from '@tabler/icons-svelte-runes/icons/building-store';
+	import CalendarPlus from '@tabler/icons-svelte-runes/icons/calendar-plus';
+	import ChartBar from '@tabler/icons-svelte-runes/icons/chart-bar';
+	import DotsVertical from '@tabler/icons-svelte-runes/icons/dots-vertical';
+	import EyeOff from '@tabler/icons-svelte-runes/icons/eye-off';
+	import Heart from '@tabler/icons-svelte-runes/icons/heart';
+	import HeartFilled from '@tabler/icons-svelte-runes/icons/heart-filled';
+	import MessagePlus from '@tabler/icons-svelte-runes/icons/message-plus';
+	import Pin from '@tabler/icons-svelte-runes/icons/pin';
+	import PlayerPlayFilled from '@tabler/icons-svelte-runes/icons/player-play-filled';
+	import ShieldCheck from '@tabler/icons-svelte-runes/icons/shield-check';
+	import Speakerphone from '@tabler/icons-svelte-runes/icons/speakerphone';
+	import StarFilled from '@tabler/icons-svelte-runes/icons/star-filled';
+	import Ticket from '@tabler/icons-svelte-runes/icons/ticket';
+	import UserOff from '@tabler/icons-svelte-runes/icons/user-off';
+	import Video from '@tabler/icons-svelte-runes/icons/video';
 
 	/** Name -> component. Semantic names (timeoff, payroll…) keep apps aligned. */
 	export const ICONS = {
@@ -107,7 +127,28 @@
 		star: Star,
 		timeoff: Beach,
 		trash: Trash,
-		warning: AlertTriangle
+		warning: AlertTriangle,
+		announcement: Speakerphone,
+		ban: Ban,
+		'calendar-add': CalendarPlus,
+		expel: UserOff,
+		hide: EyeOff,
+		like: Heart,
+		liked: HeartFilled,
+		market: BuildingStore,
+		'more-vertical': DotsVertical,
+		pin: Pin,
+		play: PlayerPlayFilled,
+		poll: ChartBar,
+		request: MessagePlus,
+		review: Star,
+		save: Bookmark,
+		saved: BookmarkFilled,
+		shield: ShieldCheck,
+		'star-filled': StarFilled,
+		ticket: Ticket,
+		undo: ArrowBackUp,
+		video: Video
 	};
 </script>
 
